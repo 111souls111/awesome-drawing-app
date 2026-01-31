@@ -3,27 +3,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Draw!</title>
-<link rel="stylesheet" href="css/style.css">
+<title>Draw Your Masterpiece</title>
+
+<!-- Bootstrap CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Custom CSS -->
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #f0f2f5, #d9e2ec);
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* Canvas styling */
+    .canvas-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+
+    #drawingCanvas {
+        background: #fff;
+        border: 2px solid #333;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        cursor: crosshair;
+        transition: box-shadow 0.3s ease;
+    }
+
+    #drawingCanvas:hover {
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Controls styling */
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .controls input[type="color"],
+    .controls input[type="number"],
+    .controls input[type="text"] {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        transition: transform 0.2s ease;
+    }
+
+    .controls input[type="color"]:hover,
+    .controls input[type="number"]:hover,
+    .controls input[type="text"]:hover {
+        transform: scale(1.05);
+    }
+
+    /* Buttons */
+    .controls button {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        border: none;
+        transition: all 0.2s ease;
+        color: #fff;
+    }
+
+    .controls button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    #undoBtn { background-color: #ffc107; }
+    #clearBtn { background-color: #dc3545; }
+    #saveBtn { background-color: #28a745; }
+    #loadBtn { background-color: #17a2b8; }
+
+    /* Responsive canvas */
+    @media (max-width: 768px) {
+        #drawingCanvas {
+            width: 100%;
+            height: auto;
+        }
+
+        .controls {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1055;
+    }
+</style>
 </head>
 <body>
-<div class="container mt-3">
-    <h2>Draw your masterpiece</h2>
-    <canvas id="drawingCanvas" width="800" height="600" style="border:1px solid #000;"></canvas>
-    <div class="mt-3">
-        <input type="color" id="colorPicker">
-        <input type="number" id="brushSize" min="1" max="50" value="5">
-        <button id="undoBtn" class="btn btn-warning">Undo</button>
-        <button id="clearBtn" class="btn btn-danger">Clear</button>
-        <button id="saveBtn" class="btn btn-success">Save</button>
+
+<div class="container">
+    <h2>🎨 Draw Your Masterpiece</h2>
+
+    <div class="canvas-wrapper">
+        <canvas id="drawingCanvas" width="800" height="600"></canvas>
     </div>
-    <div class="mt-3">
-    <input type="text" id="loadId" placeholder="Enter Drawing ID">
-    <button id="loadBtn" class="btn btn-info">Load Drawing</button>
+
+    <div class="controls">
+        <input type="color" id="colorPicker" title="Select Brush Color">
+        <input type="number" id="brushSize" min="1" max="50" value="5" title="Brush Size">
+        <button id="undoBtn">Undo</button>
+        <button id="clearBtn">Clear</button>
+        <button id="saveBtn">Save</button>
+        <input type="text" id="loadId" placeholder="Enter Drawing ID">
+        <button id="loadBtn">Load</button>
+    </div>
 </div>
 
+<!-- Toast container for notifications -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="saveToast" class="toast" role="alert" data-bs-delay="2000">
+        <div class="toast-header">
+            <strong class="me-auto">Drawing App</strong>
+            <small>Now</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body">
+            Drawing saved!
+        </div>
+    </div>
 </div>
+
+<!-- JS Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

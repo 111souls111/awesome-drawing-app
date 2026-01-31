@@ -4,14 +4,17 @@ const ctx = canvas.getContext('2d');
 let drawing = false;
 let color = '#000';
 let size = 5;
-let lines = [];
-let undoStack = [];
+let lines = [];        // all finished strokes
+let undoStack = [];    // history for undo
+let currentStroke = []; // points being drawn now
 
 // Start drawing
 canvas.addEventListener('mousedown', e => {
     drawing = true;
+    currentStroke = []; // start new stroke
     ctx.beginPath();
     ctx.moveTo(e.offsetX, e.offsetY);
+    currentStroke.push({ x: e.offsetX, y: e.offsetY, color, size });
 });
 
 // Draw while mouse moves
@@ -23,15 +26,23 @@ canvas.addEventListener('mousemove', e => {
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Save point
-    lines.push({ x: e.offsetX, y: e.offsetY, color, size });
+    // Save point to current stroke only
+    currentStroke.push({ x: e.offsetX, y: e.offsetY, color, size });
 });
 
 // Stop drawing
 canvas.addEventListener('mouseup', () => {
+    if (!drawing) return;
     drawing = false;
+
+    // Add current stroke to all lines
+    lines.push(...currentStroke);
+
+    // Save state for undo
+    undoStack.push([...lines]);
+
     ctx.beginPath();
-    undoStack.push([...lines]); // Save state for undo
+    currentStroke = []; // reset current stroke
 });
 
 // UI Controls
@@ -45,14 +56,13 @@ document.getElementById('undoBtn').addEventListener('click', () => {
         return;
     }
 
-    // Remove current state
+    // Remove last saved state
     undoStack.pop();
 
-    // Set lines to previous state or empty array
+    // Restore lines to previous state
     lines = undoStack.length ? [...undoStack[undoStack.length - 1]] : [];
     redraw();
 });
-
 
 document.getElementById('clearBtn').addEventListener('click', () => {
     lines = [];
@@ -60,6 +70,7 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 });
 
+// Save drawing
 document.getElementById('saveBtn').addEventListener('click', async () => {
     const username = prompt('Enter your name:');
     const response = await fetch('/save', {
@@ -92,8 +103,7 @@ function redraw() {
     }
 }
 
-
-// Load Drawing
+// Load drawing
 document.getElementById('loadBtn').addEventListener('click', async () => {
     const id = document.getElementById('loadId').value.trim();
     if (!id) return alert('Enter drawing ID');
